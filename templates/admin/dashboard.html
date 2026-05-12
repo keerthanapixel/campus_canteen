@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body">
+                <h5 class="card-title">Today's Revenue</h5>
+                <h2 class="mb-0">₹{{ "%.2f"|format(today_revenue) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body">
+                <h5 class="card-title">Today's Orders</h5>
+                <h2 class="mb-0">{{ today_orders }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card {% if low_stock_count > 0 %}bg-danger{% else %}bg-info{% endif %} text-white shadow">
+            <div class="card-body">
+                <h5 class="card-title">Low Stock Items</h5>
+                <h2 class="mb-0">{{ low_stock_count }}</h2>
+                {% if low_stock_count > 0 %}
+                <a href="{{ url_for('inventory.manage_inventory') }}" class="text-white text-decoration-none small">View items &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('menu.manage_menu') }}" class="btn btn-outline-primary">Manage Menu</a>
+                    <a href="{{ url_for('orders.view_orders') }}" class="btn btn-outline-secondary">View All Orders</a>
+                    <a href="{{ url_for('reports.view_reports') }}" class="btn btn-outline-info">Detailed Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

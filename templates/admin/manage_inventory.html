@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Manage Inventory</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Threshold</th>
+                        <th>Unit</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr class="{{ 'table-warning' if item.is_low_stock }}">
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.item_name }}</td>
+                        <td><strong>{{ item.quantity }}</strong></td>
+                        <td>{{ item.threshold }}</td>
+                        <td>{{ item.unit }}</td>
+                        <td>
+                            {% if item.is_low_stock %}
+                            <span class="badge bg-danger">Low Stock</span>
+                            {% else %}
+                            <span class="badge bg-success">Good</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="{{ url_for('inventory.restock') }}" method="POST" class="d-flex align-items-center">
+                                <input type="hidden" name="inv_id" value="{{ item.id }}">
+                                <input type="number" name="quantity" class="form-control form-control-sm me-2" style="width: 80px;" min="1" value="10" required>
+                                <button type="submit" class="btn btn-sm btn-primary">Restock</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

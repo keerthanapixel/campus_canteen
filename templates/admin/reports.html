@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Reports</h2>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Daily Sales Summary</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Popular Items (Top 10)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="popularItemsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4 border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">Low Stock Alerts</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Current Qty</th>
+                        <th>Threshold</th>
+                        <th>Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock %}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td class="text-danger fw-bold">{{ item.quantity }}</td>
+                        <td>{{ item.threshold }}</td>
+                        <td>{{ item.unit }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-3">No low stock items.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Inject Data for Chart.js -->
+<script>
+    const salesLabels = [
+        {% for s in daily_sales %}'{{ s.sale_date }}'{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
+    const salesData = [
+        {% for s in daily_sales %}{{ s.total_revenue }}{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
+
+    const popLabels = [
+        {% for p in popular_items %}'{{ p.item_name|replace("'", "\\'") }}'{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
+    const popData = [
+        {% for p in popular_items %}{{ p.total_quantity_ordered }}{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sales Chart
+        const ctxSales = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctxSales, {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Daily Revenue (₹)',
+                    data: salesData,
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1,
+                    fill: true,
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Popular Items Chart
+        const ctxPop = document.getElementById('popularItemsChart').getContext('2d');
+        new Chart(ctxPop, {
+            type: 'bar',
+            data: {
+                labels: popLabels,
+                datasets: [{
+                    label: 'Quantity Ordered',
+                    data: popData,
+                    backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                    borderColor: 'rgb(255, 99, 132)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Horizontal bar chart
+                responsive: true,
+                scales: {
+                    x: { beginAtZero: true }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

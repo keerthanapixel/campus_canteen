@@ -1,0 +1,5 @@
+Flask
+Flask-Session
+oracledb
+Werkzeug
+python-dotenv
